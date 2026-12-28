@@ -1,0 +1,29 @@
+name: Logwatch
+version: "1.0.0"          # of this shell only. The program has its own versions and updates itself, see DOCS.md
+slug: logwatch
+description: Watches the logs of the home network and reports what matters
+url: https://github.com/autopower/HomeLogWatch-HA
+arch: [aarch64, amd64]
+startup: application
+boot: auto
+timeout: 20
+host_network: true        # syslog arrives on UDP 5514 with the real address of the sender
+supervisor_api_tcp: true  # asks the Supervisor for the MQTT broker
+services: ["mqtt:want"]
+ingress: true             # the Logwatch page; the port is not reachable from the home network, see app/web.py
+ingress_port: 28099
+panel_title: Logwatch
+panel_icon: mdi:shield-search
+panel_admin: true         # alerts name devices and addresses, they are for administrators only
+map:
+  - type: addon_config    # network.toml, my-rules.toml, summaries/
+    read_only: false
+options:
+  github_token: ""
+  forwarder: ""
+schema:
+  github_token: password?
+  forwarder: str?
+# The database is written all the time: a whole copy is made right before a backup and the live file is left out.
+backup_pre: python /launcher.py snapshot
+backup_exclude: ["logwatch.db", "logwatch.db-*", "received/*", "update/new/*"]

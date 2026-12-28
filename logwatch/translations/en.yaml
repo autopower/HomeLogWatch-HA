@@ -1,0 +1,11 @@
+configuration:
+  github_token:
+    name: GitHub token
+    description: >-
+      Fine-grained token that can only read the contents of the HomeLogWatch repository. The program is downloaded and updated with it.
+      Restart the app after a change.
+  forwarder:
+    name: Address of the Synology
+    description: >-
+      Only this address may hand over the messages of Synology Log Center (the Logwatch container there, with forward_to in its network.toml).
+      Empty = nothing is accepted from Log Center.
