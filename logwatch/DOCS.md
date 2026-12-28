@@ -17,15 +17,23 @@ for administrators only. Entities in Home Assistant hold no text of an alert, on
 5. Point the devices at Home Assistant: on a MikroTik, the address of the logging action (UDP 5514).
 
 The files then live in the configuration folder of the app (`addon_configs/…_logwatch`): `network.toml`, `my-rules.toml` and the daily `summaries`.
-Restart the app after you change one.
+Restart the app after you change one. The app keeps its own copy of the two settings files and puts them back if `network.toml` disappears from that folder.
 
 ## Messages from Synology Log Center
-Home Assistant cannot read the Log Center of a Synology directly. The Logwatch container on the Synology stays and hands the messages over:
-add `forward_to = "ADDRESS_OF_HOME_ASSISTANT"` to `[settings]` in its `network.toml` and restart it. It then does nothing else.
+Home Assistant cannot read the Log Center of a Synology directly. A small container on the Synology hands the messages over.
+It is plain Python and the one file `forwarder.py`: no MQTT, no settings file, no password, no token, nothing to build.
+1. On the Synology make a folder, for example `docker/logwatch-forwarder`, and put two files from the repository of the program there:
+   `app/forwarder.py` and `forwarder/docker-compose.yml`.
+2. In `docker-compose.yml` fill in the address of Home Assistant and the folder of Log Center.
+3. Container Manager > Project > Create, choose that folder. Its log says `Forwarding: the app at … takes messages`.
 - It connects to TCP 5514 of Home Assistant. The app accepts only the address entered in its configuration.
 - Nothing is lost while Home Assistant is down, the container waits and delivers afterwards. A message can rarely come twice.
 - At its first start it also hands over the last 14 days. Those are used for suggestions, never for alerts.
-- In Home Assistant it is the device **Logwatch forwarder**, with a status and its own update.
+- Devices listed in `[sources]` send their logs to the app themselves; their copies from Log Center are dropped.
+- `binary_sensor.logwatch_log_center` tells whether it is connected. After 10 minutes without it the app raises the alert
+  "The Synology stopped handing Log Center over".
+- It does not update itself and needs no access to GitHub. If the program ever needs a newer `forwarder.py`, its release notes say so:
+  replace the file and restart the project.
 - The messages travel through the home network unencrypted, like syslog itself.
 
 ## Updates
@@ -44,5 +52,5 @@ The messages received from Log Center are left out; after a restore the forwarde
 
 ## When something does not work
 - `Cannot install the program: GitHub answered 401/404`: the token is wrong, expired, or has no access to the repository. Correct it and restart the app.
-- `Forwarder: refused …`: the address in the configuration is not the one the Synology connects from.
+- `Forwarder: refused …` in the log of the app: the address in the configuration is not the one the Synology connects from.
 - `Ignoring unknown source …`: add the device to `[sources]` in `network.toml`.
