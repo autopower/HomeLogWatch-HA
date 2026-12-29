@@ -36,6 +36,17 @@ It is plain Python and the one file `forwarder.py`: no MQTT, no settings file, n
   replace the file and restart the project.
 - The messages travel through the home network unencrypted, like syslog itself.
 
+## The page
+- **Alerts:** turn a rule off, mute one message, name a new device, or see the logs around an alert.
+- **Daily:** the last 14 days one by one.
+- **Logs:** search all messages of the last 14 days. Passwords and keys are masked before the search looks at the text.
+- **Firewall:** which devices tried to connect where. It appears once a router sends such messages: on a MikroTik give the firewall rule
+  `log=yes log-prefix=CAMS__` and add `/system logging add topics=firewall regex="CAMS__" action=logwatch`.
+- **Devices:** who sends logs and who went silent, and how many days Logwatch already knows. After 14 days it reports what is not usual for a device.
+- **Suggestions** and **Rules:** what can be watched and what is watched.
+- **Phone:** which alerts reach the phone, quiet hours and a test. The automation `logwatch_phone.yaml` from the repository of the program delivers them;
+  it is set up once, with the name of the phone in it.
+
 ## Updates
 - **The program:** the entity **Update** of the device **Logwatch**, or "Check for updates" on the page. A new version is tried for a minute;
   if it does not work, the previous one and its database return. The page is a part of the program and is updated with it.
@@ -44,7 +55,7 @@ It is plain Python and the one file `forwarder.py`: no MQTT, no settings file, n
 
 ## Backups
 A backup of the app holds the settings, the history and the GitHub token. The history is copied right before the backup.
-The messages received from Log Center are left out; after a restore the forwarder goes on where it stopped.
+The messages received from Log Center and those kept for the search are left out; after a restore the forwarder goes on where it stopped.
 
 ## Who can read what
 - The page is opened through Home Assistant, which lets in administrators only. Its port (28099) answers only the Supervisor, not the home network.
@@ -53,4 +64,5 @@ The messages received from Log Center are left out; after a restore the forwarde
 ## When something does not work
 - `Cannot install the program: GitHub answered 401/404`: the token is wrong, expired, or has no access to the repository. Correct it and restart the app.
 - `Forwarder: refused …` in the log of the app: the address in the configuration is not the one the Synology connects from.
+- The test from the tab Phone does not arrive: the automation `logwatch_phone.yaml` is missing in Home Assistant or has another phone in it.
 - `Ignoring unknown source …`: add the device to `[sources]` in `network.toml`.
